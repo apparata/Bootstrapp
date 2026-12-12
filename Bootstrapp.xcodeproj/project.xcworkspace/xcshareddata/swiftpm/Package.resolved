@@ -1,5 +1,5 @@
 {
-  "originHash" : "ff559510e3f97006b1a6521373639b035ea409020f0d59b79ef0094af87e69a1",
+  "originHash" : "d0948ed2f0ec34d692c6943b676fbe7625146b111474d02734cce13dbf05397d",
   "pins" : [
     {
       "identity" : "aexml",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apparata/BootstrappKit.git",
       "state" : {
-        "revision" : "ed1cbea3f77f9985b10940df2564f8b65cdae180",
-        "version" : "1.3.6"
+        "revision" : "3845cd80d6237ca3a2bdbc241fe471b2a6dc3929",
+        "version" : "1.4.0"
       }
     },
     {
