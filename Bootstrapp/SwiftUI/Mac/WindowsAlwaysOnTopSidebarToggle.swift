@@ -12,16 +12,12 @@ public struct WindowAlwaysOnTopSidebarToggle: View {
     @State private var window: NSWindow?
     
     public var body: some View {
-        VStack(spacing: 0) {
-            Divider()
-                .frame(maxHeight: 1)
-            HStack {
-                Toggle("Always on top", isOn: $isAlwaysOnTop)
-                    .foregroundColor(Color(NSColor.secondaryLabelColor))
-                    .toggleStyle(CheckboxToggleStyle())
-                    .padding(EdgeInsets(top: 6, leading: 8, bottom: 8, trailing: 8))
-                Spacer()
-            }
+        HStack {
+            Toggle("Always on top", isOn: $isAlwaysOnTop)
+                .foregroundColor(Color(NSColor.secondaryLabelColor))
+                .toggleStyle(CheckboxToggleStyle())
+                .padding(EdgeInsets(top: 6, leading: 8, bottom: 8, trailing: 8))
+            Spacer()
         }
         .background(WindowAccessor(window: $window))
         .onReceive(window.publisher) { window in

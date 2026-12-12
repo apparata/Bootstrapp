@@ -41,7 +41,7 @@ struct MainSplitView: View {
                 
             }
             .listStyle(SidebarListStyle())
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+            .safeAreaBar(edge: .bottom, spacing: 0) {
                 WindowAlwaysOnTopSidebarToggle()
             }
             .frame(minWidth: 180, idealWidth: 250)
