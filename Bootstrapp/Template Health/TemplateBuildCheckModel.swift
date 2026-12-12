@@ -47,7 +47,7 @@ final class TemplateBuildCheckModel {
         stored = Self.load()
     }
 
-    /// Where checks generate and build projects. Cleared at the start of each run.
+    /// Where checks generate and build projects, a folder per template.
     static var workingDirectory: URL {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         return caches
@@ -94,9 +94,9 @@ final class TemplateBuildCheckModel {
         progress = (0, buildable.count)
 
         task = Task {
-            let directory = Self.workingDirectory
-            try? FileManager.default.removeItem(at: directory)
-            let checker = TemplateBuildChecker(workingDirectory: Path(directory.path))
+            // Each check replaces only its own template's folder, so the logs of
+            // other templates' kept results stay where those results point.
+            let checker = TemplateBuildChecker(workingDirectory: Path(Self.workingDirectory.path))
             for template in buildable {
                 if Task.isCancelled { break }
                 currentTemplateID = template.id

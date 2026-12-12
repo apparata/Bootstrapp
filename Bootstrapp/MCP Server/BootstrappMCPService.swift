@@ -32,6 +32,7 @@ final class BootstrappMCPService {
         case "generate_project": return json(try await generateProject(args))
         case "check_package_updates": return json(try await checkPackageUpdates(args))
         case "check_template_health": return json(try await checkTemplateHealth(args))
+        case "check_template_builds": return json(try await checkTemplateBuilds(args))
         case "update_package_versions": return json(try await updatePackageVersions(args))
         case "show_template": return json(try showTemplate(args))
         case "validate_template": return json(try await validateTemplate(args))
@@ -322,6 +323,9 @@ final class BootstrappMCPService {
                 if !updates.isEmpty {
                     entry["updates"] = updates
                 }
+                if let build = report.build, !build.check.isSkipped {
+                    entry["build"] = describe(build)
+                }
                 return entry
             }
         ]
@@ -334,6 +338,76 @@ final class BootstrappMCPService {
             result["advisory_problem"] = problem
         }
         return result
+    }
+
+    // MARK: - Build checks
+
+    private func checkTemplateBuilds(_ args: Arguments) async throws -> [String: Any] {
+        guard !allTemplates.isEmpty else {
+            throw MCPToolError("No templates are loaded. Ask the user to drag their templates folder onto Bootstrapp's window.")
+        }
+        let names = args.strings("templates") ?? []
+        let templates = try names.isEmpty ? allTemplates : names.map { try resolveTemplate(named: $0) }
+        let buildable = templates.filter { TemplateBuildChecker.isBuildable($0.specification) }
+        let skipped = templates.filter { !TemplateBuildChecker.isBuildable($0.specification) }.map(\.id)
+        if !names.isEmpty, buildable.isEmpty {
+            throw MCPToolError("Nothing to build in \(skipped.joined(separator: ", ")). Only Swift Package and Xcode Project templates are built.")
+        }
+
+        let builds = templatesModel.health.builds
+        if args.bool("run", default: true) {
+            if builds.isChecking {
+                throw MCPToolError("A build check is already running in Bootstrapp. Try again when it has finished, or pass run: false to read the last results.")
+            }
+            builds.check(buildable)
+            await builds.waitForCheck()
+        }
+
+        var result: [String: Any] = [
+            "templates": buildable.map { template -> [String: Any] in
+                guard let build = builds.result(for: template) else {
+                    return ["template": template.id, "checked": false]
+                }
+                var entry = describe(build)
+                entry["template"] = template.id
+                return entry
+            }
+        ]
+        if !skipped.isEmpty {
+            result["not_buildable"] = skipped
+        }
+        return result
+    }
+
+    private func describe(_ result: TemplateBuildCheckModel.Result) -> [String: Any] {
+        let check = result.check
+        var entry: [String: Any] = [
+            "status": check.isSkipped ? "skipped" : (check.succeeded ? "succeeded" : "failed"),
+            "checked_at": ISO8601DateFormatter().string(from: check.date),
+            "seconds": Int(check.duration.rounded()),
+            "outdated": result.isOutdated,
+            "parameters": check.parameterValues
+        ]
+        if let failure = check.failure {
+            entry["failure"] = failure
+        }
+        if let reason = check.skippedReason {
+            entry["skipped_reason"] = reason
+        }
+        if !check.builds.isEmpty {
+            entry["builds"] = check.builds.map { build -> [String: Any] in
+                var item: [String: Any] = [
+                    "platform": build.platform,
+                    "succeeded": build.succeeded,
+                    "log": build.logPath
+                ]
+                if !build.errors.isEmpty {
+                    item["errors"] = build.errors
+                }
+                return item
+            }
+        }
+        return entry
     }
 
     private func statusName(_ status: TemplateHealthModel.Status) -> String {
@@ -511,7 +585,10 @@ final class BootstrappMCPService {
 
     /// Finds a template by id: an exact (case-insensitive) match, else a unique prefix, else a unique substring.
     private func resolveTemplate(_ args: Arguments) throws -> BootstrappTemplate {
-        let query = try args.require("template")
+        try resolveTemplate(named: try args.require("template"))
+    }
+
+    private func resolveTemplate(named query: String) throws -> BootstrappTemplate {
         let templates = allTemplates
         guard !templates.isEmpty else {
             throw MCPToolError("No templates are loaded. Ask the user to drag their templates folder onto Bootstrapp's window.")

@@ -154,6 +154,28 @@ enum MCPToolCatalog {
             ]
         ),
         tool(
+            "check_template_builds",
+            """
+            Generate a project from each Swift Package and Xcode Project template and build it: swift \
+            build for packages, xcodebuild for every platform an Xcode project supports. Text parameters \
+            without a valid default get sample values. Reports each platform's result, the first errors \
+            and the log path. A build takes 10 to 70 seconds per template and all of them several \
+            minutes, so name templates to check fewer. Results are kept: pass run false to read the last \
+            ones without building ("outdated" means the template changed since).
+            """,
+            [
+                "templates": [
+                    "type": "array",
+                    "items": ["type": "string"],
+                    "description": "Template ids to check. Omit to check every buildable template."
+                ],
+                "run": [
+                    "type": "boolean",
+                    "description": "Build now (default true). False returns the last results only."
+                ]
+            ]
+        ),
+        tool(
             "update_package_versions",
             """
             Write newer package versions into the template's own Bootstrapp.json (only the version values \
