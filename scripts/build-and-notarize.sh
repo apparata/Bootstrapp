@@ -5,7 +5,7 @@ set -euo pipefail
 SCHEME="Bootstrapp"
 APP_NAME="Bootstrapp"
 KEYCHAIN_PROFILE="notary"
-SPARKLE_VERSION="2.9.0"
+SPARKLE_VERSION="2.10.1"
 GITHUB_REPO="apparata/Bootstrapp"
 
 # ── Paths ────────────────────────────────────────────────────────────────────

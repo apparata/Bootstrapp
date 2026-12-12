@@ -17,7 +17,7 @@ Open `Bootstrapp.xcodeproj` in Xcode and build/run. No Makefile or build scripts
 - **SwiftUIToolbox** (1.4.0) — SwiftUI utilities
 - **SystemKit** (1.6.0) — System-level operations (e.g. `FileEventStream`)
 - **AttributionsUI** (1.1.0) — Open-source attribution display
-- **Sparkle** (2.9.0+) — App updates
+- **Sparkle** (2.10.1+) — App updates
 - **MCPHost** (local package, `Packages/MCPHost`) — Localhost MCP streamable-HTTP server on SwiftNIO; re-exports the MCP Swift SDK (`MCP`)
 
 All from `github.com/apparata/` except Splash (`github.com/JohnSundell/Splash`).
