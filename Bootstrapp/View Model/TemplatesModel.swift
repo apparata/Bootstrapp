@@ -29,6 +29,9 @@ class TemplatesModel {
     /// Validation, package updates and security advisories for all templates.
     let health = TemplateHealthModel()
 
+    /// Parameter defaults from Settings that apply to every template.
+    let sharedDefaults = SharedDefaults()
+
     private var bootstrappTemplates: Templates?
 
     init() {
@@ -39,9 +42,26 @@ class TemplatesModel {
 
         if let templates = Templates(bookmarkID: Self.bookmarkID) {
             bootstrappTemplates = templates
-            templatesByCategory = Self.organizeTemplatesByCategory(from: templates)
+            templatesByCategory = Self.organizeTemplatesByCategory(from: templates, sharedDefaults: sharedDefaults.values)
             observeTemplateChanges()
             health.templatesDidLoad(allTemplates)
+        }
+        observeSharedDefaults()
+    }
+
+    /// Gives every form the new shared defaults when they change in Settings.
+    private func observeSharedDefaults() {
+        withObservationTracking {
+            _ = sharedDefaults.values
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let values = self.sharedDefaults.values
+                for model in self.templatesByCategory.values.joined() {
+                    model.parameterStore.applySharedDefaults(values)
+                }
+                self.observeSharedDefaults()
+            }
         }
     }
 
@@ -75,7 +95,7 @@ class TemplatesModel {
         let selectedID = templateSelection?.id
         let previousModels = Dictionary(templatesByCategory.values.joined().map { ($0.id, $0) },
                                         uniquingKeysWith: { first, _ in first })
-        templatesByCategory = Self.organizeTemplatesByCategory(from: templates)
+        templatesByCategory = Self.organizeTemplatesByCategory(from: templates, sharedDefaults: sharedDefaults.values)
         for model in templatesByCategory.values.joined() {
             if let previous = previousModels[model.id] {
                 model.parameterStore.adoptValues(from: previous.parameterStore)
@@ -100,7 +120,7 @@ class TemplatesModel {
 
     func setTemplateRootFolder(at url: URL) {
         if let templates = Templates(url: url) {
-            let categorizedTemplates = Self.organizeTemplatesByCategory(from: templates)
+            let categorizedTemplates = Self.organizeTemplatesByCategory(from: templates, sharedDefaults: sharedDefaults.values)
             withAnimation {
                 bootstrappTemplates = templates
                 templatesByCategory = categorizedTemplates
@@ -129,12 +149,15 @@ class TemplatesModel {
         templatesByCategory[category] ?? []
     }
 
-    private static func organizeTemplatesByCategory(from templates: Templates) -> [String: [TemplateModel]] {
+    private static func organizeTemplatesByCategory(
+        from templates: Templates,
+        sharedDefaults: [String: String]
+    ) -> [String: [TemplateModel]] {
 
         var templatesByCategory: [String: [TemplateModel]] = [:]
 
         for template in templates.sortedTemplates {
-            templatesByCategory[template.specification.type.category, default: []].append(TemplateModel(template: template))
+            templatesByCategory[template.specification.type.category, default: []].append(TemplateModel(template: template, sharedDefaults: sharedDefaults))
         }
 
         return templatesByCategory

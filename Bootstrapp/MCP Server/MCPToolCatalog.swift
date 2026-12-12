@@ -44,7 +44,7 @@ enum MCPToolCatalog {
         ),
         tool(
             "get_template",
-            "Everything needed to generate from one template: its parameters (id, type, default, options, validation regex, which bool parameter it depends on), its Swift packages, and its documentation (Bootstrapp.md).",
+            "Everything needed to generate from one template: its parameters (id, type, default, options, validation regex, which bool parameter it depends on; default_source \"settings\" marks a default the user set in Bootstrapp's settings, which wins over the template's own), its Swift packages, and its documentation (Bootstrapp.md).",
             ["template": template],
             required: ["template"]
         ),

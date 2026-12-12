@@ -28,14 +28,19 @@ class ParameterStore {
 
     var parameters: [ParameterAndValue]
 
-    private let originalParameters: [ParameterAndValue]
+    /// The values the form starts with and returns to on reset.
+    private var originalParameters: [ParameterAndValue]
 
-    init(specification: BootstrappSpecification) {
+    /// The shared defaults (from Settings) the values were made with.
+    private(set) var sharedDefaults: [String: String]
+
+    init(specification: BootstrappSpecification, sharedDefaults: [String: String] = [:]) {
         var parameters: [ParameterAndValue] = []
         for parameter in specification.parameters {
             switch parameter.type {
             case .string:
-                parameters.append(ParameterAndValue(parameter: parameter, value: ParameterValue(stringValue: parameter.defaultStringValue)))
+                let value = parameter.effectiveDefaultStringValue(sharedDefaults: sharedDefaults)
+                parameters.append(ParameterAndValue(parameter: parameter, value: ParameterValue(stringValue: value)))
             case .bool:
                 parameters.append(ParameterAndValue(parameter: parameter, value: ParameterValue(boolValue: parameter.defaultBoolValue)))
             case .option:
@@ -44,10 +49,35 @@ class ParameterStore {
         }
         self.parameters = parameters
         self.originalParameters = parameters
+        self.sharedDefaults = sharedDefaults
     }
 
     func reset() {
         parameters = originalParameters
+    }
+
+    /// Whether the parameter's default comes from the shared defaults in Settings.
+    func hasSharedDefault(_ parameter: BootstrappParameter) -> Bool {
+        parameter.type == .string && sharedDefaults[parameter.id] != nil
+    }
+
+    /// Switches to new shared defaults. A string value that still equals its old default
+    /// takes the new one; values the user typed are kept.
+    func applySharedDefaults(_ newDefaults: [String: String]) {
+        guard newDefaults != sharedDefaults else { return }
+        for index in parameters.indices where parameters[index].parameter.type == .string {
+            let parameter = parameters[index].parameter
+            let oldDefault = parameter.effectiveDefaultStringValue(sharedDefaults: sharedDefaults)
+            let newDefault = parameter.effectiveDefaultStringValue(sharedDefaults: newDefaults)
+            guard oldDefault != newDefault else { continue }
+            if parameters[index].value.stringValue == oldDefault {
+                parameters[index].value.stringValue = newDefault
+            }
+            if let original = originalParameters.firstIndex(where: { $0.id == parameter.id }) {
+                originalParameters[original].value.stringValue = newDefault
+            }
+        }
+        sharedDefaults = newDefaults
     }
 
     /// The parameters with the form's values, as BootstrappKit takes them.

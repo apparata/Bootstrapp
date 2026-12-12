@@ -56,7 +56,7 @@ struct BootstrappApp: App {
             CommandGroup(replacing: .newItem, addition: { })
         }
 
-        SettingsWindow(mcpServerManager: mcpServerManager)
+        SettingsWindow(mcpServerManager: mcpServerManager, templatesModel: templates)
 
         AboutWindow(developedBy: "Martin Johannesson",
                     attributionsWindowID: AttributionsWindow.windowID)

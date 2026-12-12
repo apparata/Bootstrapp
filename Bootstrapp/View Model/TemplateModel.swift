@@ -38,9 +38,9 @@ struct TemplateModel: Identifiable, Hashable, SearchFilterable {
     let parameterStore: ParameterStore
     let packageStore: PackageStore
     
-    init(template: BootstrappTemplate) {
+    init(template: BootstrappTemplate, sharedDefaults: [String: String] = [:]) {
         self.template = template
-        self.parameterStore = ParameterStore(specification: template.specification)
+        self.parameterStore = ParameterStore(specification: template.specification, sharedDefaults: sharedDefaults)
         self.packageStore = PackageStore(specification: template.specification)
     }
     

@@ -46,7 +46,12 @@ struct TemplateParametersForm: View {
                                     .frame(width: 10, height: 10)
                                     .padding(.leading, 2)
                             }
-                            
+                            if parameterStore.hasSharedDefault(parameter.parameter) {
+                                Image(systemName: "gearshape")
+                                    .foregroundStyle(.secondary)
+                                    .help("The default value comes from the Defaults tab in Settings.")
+                            }
+
                         } else if parameter.parameter.type == .bool {
                             Toggle("", isOn: $parameter.value.boolValue)
                                 .foregroundColor(Color(NSColor.secondaryLabelColor))

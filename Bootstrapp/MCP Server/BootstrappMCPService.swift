@@ -97,7 +97,11 @@ final class BootstrappMCPService {
         ]
         switch parameter.type {
         case .string:
-            result["default"] = parameter.defaultStringValue
+            let sharedDefaults = templatesModel.sharedDefaults.values
+            result["default"] = parameter.effectiveDefaultStringValue(sharedDefaults: sharedDefaults)
+            if sharedDefaults[parameter.id] != nil {
+                result["default_source"] = "settings"
+            }
             if let regex = parameter.validationRegex {
                 result["validation"] = regex.pattern
             }
@@ -179,12 +183,14 @@ final class BootstrappMCPService {
             throw MCPToolError("Unknown parameter(s) \(unknown.joined(separator: ", ")) for \(template.id). Its parameters are: \(known.sorted().joined(separator: ", ")).")
         }
 
+        let sharedDefaults = templatesModel.sharedDefaults.values
         var parameters: [BootstrappParameter] = []
         for parameter in specification.parameters {
             let value = given[parameter.id]
             switch parameter.type {
             case .string:
-                let text = value.flatMap { $0.stringValue ?? $0.intValue.map(String.init) } ?? parameter.defaultStringValue
+                let text = value.flatMap { $0.stringValue ?? $0.intValue.map(String.init) }
+                    ?? parameter.effectiveDefaultStringValue(sharedDefaults: sharedDefaults)
                 parameters.append(parameter.withValue(value: text))
             case .bool:
                 var flag = parameter.defaultBoolValue

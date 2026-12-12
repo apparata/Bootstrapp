@@ -20,6 +20,7 @@ struct GeneralSettingsTab: View {
         }
         .frame(width: 420)
         .padding(20)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 }
 
