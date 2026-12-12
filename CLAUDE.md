@@ -33,4 +33,5 @@ MVVM pattern with clear Model / View Model / View separation:
 - The app is sandboxed — file access uses URL bookmarks (`URL+Bookmark.swift`).
 - Templates are dragged onto the main window to set the root folder.
 - `SettingPresets/` contains XcodeGen build setting YAML files bundled with the app for Xcode Project template generation.
+- Xcode Project templates use either XcodeGen (default) or, with `"projectFormat": "JSON"` in `Bootstrapp.json`, ship an Xcode 27.2 JSON-format `.xcodeproj` (`project.xcproj`) as content. BootstrappKit handles both; the app needs no format-specific code, since `instantiateTemplate()` returns the `.xcodeproj` path either way. JSON format support requires BootstrappKit 1.4.0+.
 - Swift 5.0 target.
