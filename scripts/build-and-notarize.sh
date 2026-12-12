@@ -62,6 +62,10 @@ else
     read -rp "  Enter new version: " NEW_VERSION
 fi
 
+# Ask everything up front: the build tools below may read standard input,
+# and the release can then run unattended.
+read -rp "  Release subtitle (optional): " RELEASE_SUBTITLE
+
 if [ "$NEW_VERSION" != "$CURRENT_VERSION" ]; then
     if ! version_gt "$NEW_VERSION" "${LATEST_TAG:-0.0.0}"; then
         echo "  ✗ Version $NEW_VERSION is not newer than $LATEST_TAG"
@@ -147,7 +151,6 @@ TAG="$VERSION"
 read -rp "▸ Release title (default: $APP_NAME $VERSION): " RELEASE_TITLE
 RELEASE_TITLE="${RELEASE_TITLE:-$APP_NAME $VERSION}"
 
-read -rp "  Release subtitle (optional): " RELEASE_SUBTITLE
 if [ -n "$RELEASE_SUBTITLE" ]; then
     RELEASE_TITLE="$RELEASE_TITLE — $RELEASE_SUBTITLE"
 fi
