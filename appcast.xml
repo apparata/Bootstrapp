@@ -3,6 +3,15 @@
     <channel>
         <title>Bootstrapp</title>
         <item>
+            <title>1.7.1</title>
+            <pubDate>Sat, 12 Dec 2026 13:24:55 +0100</pubDate>
+            <sparkle:version>1.7.1</sparkle:version>
+            <sparkle:shortVersionString>1.7.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/apparata/Bootstrapp/releases/download/1.7.1/Bootstrapp-1.7.1.dmg" length="3558989" type="application/octet-stream" sparkle:edSignature="OBYNcFl6aQ2A/4hWQAD0TeLK//6czBgQrEtxSC6ahmfVJ7Te27KFGh+lxQU7am3a5NMzZIQz3MriwTZOnsxpCQ=="/>
+        </item>
+        <item>
             <title>1.6.5</title>
             <pubDate>Sat, 26 Sep 2026 14:09:04 +0200</pubDate>
             <sparkle:version>1.6.5</sparkle:version>
