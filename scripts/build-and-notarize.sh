@@ -64,6 +64,7 @@ fi
 
 # Ask everything up front: the build tools below may read standard input,
 # and the release can then run unattended.
+read -rp "  Release title (default: $APP_NAME <version>): " RELEASE_TITLE
 read -rp "  Release subtitle (optional): " RELEASE_SUBTITLE
 
 if [ "$NEW_VERSION" != "$CURRENT_VERSION" ]; then
@@ -148,7 +149,6 @@ echo "  Sparkle signature: $SPARKLE_SIG"
 # ── Create GitHub release ────────────────────────────────────────────────────
 TAG="$VERSION"
 
-read -rp "▸ Release title (default: $APP_NAME $VERSION): " RELEASE_TITLE
 RELEASE_TITLE="${RELEASE_TITLE:-$APP_NAME $VERSION}"
 
 if [ -n "$RELEASE_SUBTITLE" ]; then
