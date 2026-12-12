@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B00757A10000000000000001 /* MCPHost in Frameworks */ = {isa = PBXBuildFile; productRef = B00757A10000000000000003 /* MCPHost */; };
 		414EDC8F2F7961450055C855 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 414EDC8E2F7961450055C855 /* Sparkle */; };
 		415AEF902A9264F40003B332 /* AttributionsUI in Frameworks */ = {isa = PBXBuildFile; productRef = 415AEF8F2A9264F40003B332 /* AttributionsUI */; };
 		5B66E4D5237DA8C400E7D0B9 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5B66E4D4237DA8C400E7D0B9 /* Preview Assets.xcassets */; };
@@ -18,6 +19,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B00757A10000000000000002 /* MCPHost */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MCPHost; path = Packages/MCPHost; sourceTree = SOURCE_ROOT; };
 		5B66E4CA237DA8C200E7D0B9 /* Bootstrapp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bootstrapp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5B66E4D4237DA8C400E7D0B9 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		5BEC048E238F1E8600A72DBE /* SettingPresets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SettingPresets; sourceTree = "<group>"; };
@@ -48,6 +50,7 @@
 				414EDC8F2F7961450055C855 /* Sparkle in Frameworks */,
 				5BCD3A71239D9297004A811A /* BootstrappKit in Frameworks */,
 				415AEF902A9264F40003B332 /* AttributionsUI in Frameworks */,
+				B00757A10000000000000001 /* MCPHost in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -57,6 +60,7 @@
 		419B7805283D8AE700B6044D /* Local Packages */ = {
 			isa = PBXGroup;
 			children = (
+				B00757A10000000000000002 /* MCPHost */,
 			);
 			name = "Local Packages";
 			sourceTree = "<group>";
@@ -132,6 +136,7 @@
 				5BCA94872764C907003AFC4D /* SystemKit */,
 				415AEF8F2A9264F40003B332 /* AttributionsUI */,
 				414EDC8E2F7961450055C855 /* Sparkle */,
+				B00757A10000000000000003 /* MCPHost */,
 			);
 			productName = Bootstrapp;
 			productReference = 5B66E4CA237DA8C200E7D0B9 /* Bootstrapp.app */;
@@ -169,6 +174,7 @@
 				5BCA94862764C907003AFC4D /* XCRemoteSwiftPackageReference "SystemKit" */,
 				415AEF8E2A9264F40003B332 /* XCRemoteSwiftPackageReference "AttributionsUI" */,
 				414EDC8D2F7961450055C855 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				B00757A10000000000000004 /* XCLocalSwiftPackageReference "Packages/MCPHost" */,
 			);
 			productRefGroup = 5B66E4CB237DA8C200E7D0B9 /* Products */;
 			projectDirPath = "";
@@ -178,6 +184,13 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B00757A10000000000000004 /* XCLocalSwiftPackageReference "Packages/MCPHost" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MCPHost;
+		};
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin PBXResourcesBuildPhase section */
 		5B66E4C8237DA8C200E7D0B9 /* Resources */ = {
@@ -465,12 +478,16 @@
 			repositoryURL = "https://github.com/apparata/BootstrappKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.5.0;
+				version = 1.6.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		B00757A10000000000000003 /* MCPHost */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MCPHost;
+		};
 		414EDC8E2F7961450055C855 /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 414EDC8D2F7961450055C855 /* XCRemoteSwiftPackageReference "Sparkle" */;

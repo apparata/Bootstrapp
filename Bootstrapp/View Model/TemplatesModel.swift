@@ -43,7 +43,7 @@ class TemplatesModel {
 
     private func observeTemplateChanges() {
         withObservationTracking {
-            _ = bootstrappTemplates?.templates
+            _ = bootstrappTemplates?.loadCount
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, let templates = self.bootstrappTemplates else {
@@ -56,10 +56,17 @@ class TemplatesModel {
     }
 
     /// Replaces the templates with freshly loaded ones, keeping the same
-    /// template selected if it still exists.
+    /// template selected if it still exists, and the values entered in the forms.
     private func applyReloadedTemplates(_ templates: Templates) {
         let selectedID = templateSelection?.id
+        let previousModels = Dictionary(templatesByCategory.values.joined().map { ($0.id, $0) },
+                                        uniquingKeysWith: { first, _ in first })
         templatesByCategory = Self.organizeTemplatesByCategory(from: templates)
+        for model in templatesByCategory.values.joined() {
+            if let previous = previousModels[model.id] {
+                model.parameterStore.adoptValues(from: previous.parameterStore)
+            }
+        }
         templateSelection = selectedID.flatMap { id in
             templatesByCategory.values.joined().first { $0.id == id }
         }

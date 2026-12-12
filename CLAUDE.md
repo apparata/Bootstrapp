@@ -12,11 +12,13 @@ Open `Bootstrapp.xcodeproj` in Xcode and build/run. No Makefile or build scripts
 
 ## Dependencies (SPM, managed via Xcode)
 
-- **BootstrappKit** (1.5.0) — Core template engine (`Bootstrapp.instantiateTemplate()`)
+- **BootstrappKit** (1.6.0) — Core template engine (`Bootstrapp.instantiateTemplate()`)
 - **Splash** (0.16.0) — Swift syntax highlighting
 - **SwiftUIToolbox** (1.4.0) — SwiftUI utilities
 - **SystemKit** (1.6.0) — System-level operations (e.g. `FileEventStream`)
 - **AttributionsUI** (1.1.0) — Open-source attribution display
+- **Sparkle** (2.9.0+) — App updates
+- **MCPHost** (local package, `Packages/MCPHost`) — Localhost MCP streamable-HTTP server on SwiftNIO; re-exports the MCP Swift SDK (`MCP`)
 
 All from `github.com/apparata/` except Splash (`github.com/JohnSundell/Splash`).
 
@@ -32,6 +34,9 @@ MVVM pattern with clear Model / View Model / View separation:
 
 - The app is **not** sandboxed (it was until 1.7.0). The template root folder is stored as a plain URL bookmark (`URL+Bookmark.swift`); `SandboxContainerMigration` copies user defaults from the old sandbox container once on first launch.
 - **Package updates:** the "Check for Updates…" button in a template's Packages section opens `PackageUpdatesSheet`, which uses BootstrappKit's `PackageVersionChecker` to find the latest version tags and `SpecificationPackageVersionWriter` to write chosen versions into the template's `Bootstrapp.json`, then calls `TemplatesModel.reloadTemplates()` (the file event stream ignores the app's own changes).
+- **MCP server:** the app embeds an MCP server at `http://127.0.0.1:7631/mcp` (on by default; toggle and port in the Settings "MCP Server" tab, stored as `mcpServerEnabled`/`mcpServerPort`). `MCP Server/` holds `MCPServerManager` (lifecycle + `MCPSettings`), `BootstrappMCPServerFactory` (one SDK `Server` per session), `MCPToolCatalog` (tool schemas) and `BootstrappMCPService` (`@MainActor`, works on the shared `TemplatesModel`). Tools: `list_templates`, `get_template`, `generate_project`, `check_package_updates`, `update_package_versions`, `show_template`, `validate_template`, `preview_template`. `generate_project` validates parameters the same way as the form in `TemplateView`.
+- **Validation and output preview** (BootstrappKit 1.6.0+): `TemplateIssuesView` shows `BootstrappTemplateValidator` issues under a template's description; `OutputPreviewInspector` (toolbar button, `showOutputPreview`) lists what Generate would write with the form's values via `Bootstrapp.preview()`, and renders the selected file. Both rerun when the template is reloaded, and `TemplatesModel` carries form values over to reloaded templates (`ParameterStore.adoptValues`).
+- `Templates` bumps `loadCount` on every load and `TemplatesModel` observes that, not `templates`: `BootstrappTemplate` equality is by id, so a reloaded set compares equal and Observation would skip it.
 - `TemplateModel` equality includes the loaded instance (not just the template id), so reloaded templates are seen as changed by Observation and SwiftUI.
 - Templates are dragged onto the main window to set the root folder.
 - `SettingPresets/` contains XcodeGen build setting YAML files bundled with the app for Xcode Project template generation.

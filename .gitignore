@@ -2,7 +2,7 @@
 
 .DS_Store
 /.build
-/Packages
+/Packages/*/.build
 xcuserdata/
 /build
 .swiftpm

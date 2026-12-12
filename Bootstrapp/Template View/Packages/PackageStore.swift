@@ -20,6 +20,11 @@ class PackageStore {
 
     private let originalPackages: [PackageDependency]
 
+    /// The packages, as BootstrappKit takes them.
+    var bootstrappPackages: [BootstrappPackage] {
+        packages.map { BootstrappPackage(name: $0.name, url: $0.url, version: $0.version) }
+    }
+
     init(specification: BootstrappSpecification) {
         var packages: [PackageDependency] = []
         for package in specification.packages {

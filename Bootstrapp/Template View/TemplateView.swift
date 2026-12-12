@@ -32,6 +32,8 @@ struct TemplateView: View {
     
     @State private var errorText: ErrorText?
 
+    @AppStorage("showOutputPreview") private var showingOutputPreview: Bool = false
+
     @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
@@ -52,6 +54,8 @@ struct TemplateView: View {
                             .padding(.top, 2)
                             .padding(.bottom, 12)
                             .lineSpacing(2)
+                        TemplateIssuesView(template: template)
+                            .padding(.bottom, 12)
                     }.padding(EdgeInsets(top: 20, leading: 40, bottom: 0, trailing: 40))
 
                     TemplatePreview(template: template)
@@ -82,6 +86,10 @@ struct TemplateView: View {
                 }
                 .padding(EdgeInsets(top: 10, leading: 0, bottom: 40, trailing: 0))
             }.padding(.top, 1)
+        }
+        .inspector(isPresented: $showingOutputPreview) {
+            OutputPreviewInspector(template: template, parameterStore: parameterStore, packageStore: packageStore)
+                .inspectorColumnWidth(min: 280, ideal: 440, max: 1000)
         }
         .sheet(isPresented: $showingInvalidInputSheet) {
             InvalidInputSheet(showingSheet: $showingInvalidInputSheet)
@@ -119,6 +127,14 @@ struct TemplateView: View {
                     Label("Generate", systemImage: "hammer.fill")
                 }
                 .help("Generate")
+            }
+            ToolbarItem {
+                Button {
+                    showingOutputPreview.toggle()
+                } label: {
+                    Label("Output Preview", systemImage: "sidebar.trailing")
+                }
+                .help(showingOutputPreview ? "Hide Output Preview" : "Show what Generate would write")
             }
         }
         .navigationSubtitle(templateModel.id)

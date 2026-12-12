@@ -12,6 +12,10 @@ public class Templates {
 
     var templates = Set<BootstrappTemplate>()
 
+    /// Counts the loads. Templates compare by id, so a reloaded set equals the old one and
+    /// Observation would not report the change: observe this instead.
+    private(set) var loadCount = 0
+
     var sortedTemplates: [BootstrappTemplate] {
         Array(templates).sorted(by: \.specification.id)
     }
@@ -99,6 +103,7 @@ public class Templates {
         }
 
         self.templates = bootstrappTemplates
+        loadCount += 1
     }
 
     private static func loadTemplate(at url: URL) throws -> BootstrappTemplate {

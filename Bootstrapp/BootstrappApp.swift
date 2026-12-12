@@ -15,14 +15,25 @@ struct BootstrappApp: App {
     // swiftlint:disable:next weak_delegate
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-    @State var templates = TemplatesModel()
+    @State var templates: TemplatesModel
     @State var mainWindowState = MainWindowState()
+    @State var mcpServerManager: MCPServerManager
 
     private let updaterController = SPUStandardUpdaterController(
         startingUpdater: true,
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
+
+    init() {
+        let templates = TemplatesModel()
+        let mcpServerManager = MCPServerManager(
+            settings: MCPSettings(),
+            service: BootstrappMCPService(templatesModel: templates))
+        mcpServerManager.applyAtLaunch()
+        _templates = State(initialValue: templates)
+        _mcpServerManager = State(initialValue: mcpServerManager)
+    }
 
     var body: some Scene {
 
@@ -45,7 +56,7 @@ struct BootstrappApp: App {
             CommandGroup(replacing: .newItem, addition: { })
         }
 
-        SettingsWindow()
+        SettingsWindow(mcpServerManager: mcpServerManager)
 
         AboutWindow(developedBy: "Martin Johannesson",
                     attributionsWindowID: AttributionsWindow.windowID)

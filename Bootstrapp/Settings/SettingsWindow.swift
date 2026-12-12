@@ -8,11 +8,16 @@ struct SettingsWindow: Scene {
 
     private enum Tabs: Hashable {
         case general
+        case mcpServer
     }
+
+    /// Settings is its own scene, so it needs the environment injected separately.
+    let mcpServerManager: MCPServerManager
 
     var body: some Scene {
         Settings {
             tabs
+                .environment(mcpServerManager)
         }
     }
     
@@ -23,9 +28,13 @@ struct SettingsWindow: Scene {
                     Label("General", systemImage: "gear")
                 }
                 .tag(Tabs.general)
+            MCPSettingsTab()
+                .tabItem {
+                    Label("MCP Server", systemImage: "point.3.connected.trianglepath.dotted")
+                }
+                .tag(Tabs.mcpServer)
         }
-        .padding(20)
-        .frame(width: 375, height: 150)
+        .frame(width: 480, height: 300)
     }
     
     /// Show settings programmatically
