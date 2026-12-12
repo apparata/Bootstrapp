@@ -12,7 +12,7 @@ Open `Bootstrapp.xcodeproj` in Xcode and build/run. No Makefile or build scripts
 
 ## Dependencies (SPM, managed via Xcode)
 
-- **BootstrappKit** (1.3.6) — Core template engine (`Bootstrapp.instantiateTemplate()`)
+- **BootstrappKit** (1.5.0) — Core template engine (`Bootstrapp.instantiateTemplate()`)
 - **Splash** (0.16.0) — Swift syntax highlighting
 - **SwiftUIToolbox** (1.4.0) — SwiftUI utilities
 - **SystemKit** (1.6.0) — System-level operations (e.g. `FileEventStream`)
