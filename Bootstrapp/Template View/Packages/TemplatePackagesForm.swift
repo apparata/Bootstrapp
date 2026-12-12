@@ -15,7 +15,22 @@ struct TemplatePackagesForm: View {
     @State private var showingAddPackageSheet: Bool = false
 
     @State private var showingPackageUpdatesSheet: Bool = false
+
+    @Environment(TemplatesModel.self) private var templatesModel
     
+    /// A shield if the package version has known security advisories. Only
+    /// versions that have been looked up are known: a version typed into the
+    /// form is not looked up.
+    @ViewBuilder private func advisoryBadge(for package: PackageDependency) -> some View {
+        let advisories = templatesModel.health.advisories(
+            for: BootstrappPackage(name: package.name, url: package.url, version: package.version))
+        if let worst = advisories.map(\.severity).max() {
+            Image(systemName: "exclamationmark.shield.fill")
+                .foregroundStyle(worst.color)
+                .help(advisories.helpText)
+        }
+    }
+
     var body: some View {
         @Bindable var packageStore = packageStore
         VStack(alignment: .leading) {
@@ -56,13 +71,17 @@ struct TemplatePackagesForm: View {
                                 .border(SeparatorShapeStyle(), width: 2)
                                 .frame(width: 60)
                                 .gridColumnAlignment(.leading)
-                            Button {
-                                packageStore.removePackage(id: package.id)
-                            } label: {
-                                Image(systemName: "trash")
-                                    .foregroundColor(.red)
+                            HStack(spacing: 8) {
+                                Button {
+                                    packageStore.removePackage(id: package.id)
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .foregroundColor(.red)
+                                }
+                                .buttonStyle(.plain)
+                                advisoryBadge(for: package)
                             }
-                            .buttonStyle(.plain)
+                            .gridColumnAlignment(.leading)
                         }
                     }
                     

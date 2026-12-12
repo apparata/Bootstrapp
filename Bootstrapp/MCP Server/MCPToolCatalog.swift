@@ -131,9 +131,27 @@ enum MCPToolCatalog {
         ),
         tool(
             "check_package_updates",
-            "Look up the latest version of each Swift package in a template, from its git repository. Status is up_to_date, minor_or_patch, major, or unknown.",
+            """
+            Look up the latest version of each Swift package in a template, from its git repository.             Status is up_to_date, minor_or_patch, major, or unknown. Also lists known security advisories             for the current version, from the GitHub Advisory Database.
+            """,
             ["template": template],
             required: ["template"]
+        ),
+        tool(
+            "check_template_health",
+            """
+            Check every template at once: validation errors and warnings, known security advisories for             the package versions they use (GitHub Advisory Database), and package updates. Templates             with no problems are left out unless include_healthy is true. Advisory results are reused             for 12 hours, since GitHub allows 60 lookups an hour.
+            """,
+            [
+                "check_packages": [
+                    "type": "boolean",
+                    "description": "Look up package updates and advisories too (default true). False only validates."
+                ],
+                "include_healthy": [
+                    "type": "boolean",
+                    "description": "Also list templates without problems (default false)."
+                ]
+            ]
         ),
         tool(
             "update_package_versions",

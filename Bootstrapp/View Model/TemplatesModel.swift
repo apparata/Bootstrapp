@@ -26,6 +26,9 @@ class TemplatesModel {
 
     var templatesByCategory: [String: [TemplateModel]]
 
+    /// Validation, package updates and security advisories for all templates.
+    let health = TemplateHealthModel()
+
     private var bootstrappTemplates: Templates?
 
     init() {
@@ -38,7 +41,18 @@ class TemplatesModel {
             bootstrappTemplates = templates
             templatesByCategory = Self.organizeTemplatesByCategory(from: templates)
             observeTemplateChanges()
+            health.templatesDidLoad(allTemplates)
         }
+    }
+
+    /// Every loaded template.
+    var allTemplates: [BootstrappTemplate] {
+        templatesByCategory.values.joined().map(\.template)
+    }
+
+    /// Selects the template with the given id, if it is loaded.
+    func selectTemplate(withID id: String) {
+        templateSelection = templatesByCategory.values.joined().first { $0.id == id }
     }
 
     private func observeTemplateChanges() {
@@ -70,6 +84,7 @@ class TemplatesModel {
         templateSelection = selectedID.flatMap { id in
             templatesByCategory.values.joined().first { $0.id == id }
         }
+        health.templatesDidLoad(allTemplates)
     }
 
     /// Reloads the templates from disk, e.g. after the app changed a template.
@@ -91,6 +106,8 @@ class TemplatesModel {
                 templatesByCategory = categorizedTemplates
                 templateSelection = nil
             }
+            health.templatesDidUnload()
+            health.templatesDidLoad(allTemplates)
             do {
                 try url.persistAsBookmark(id: Self.bookmarkID)
             } catch {
@@ -105,6 +122,7 @@ class TemplatesModel {
         bootstrappTemplates = nil
         templatesByCategory = [:]
         templateSelection = nil
+        health.templatesDidUnload()
     }
 
     func templates(by category: String) -> [TemplateModel] {

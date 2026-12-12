@@ -22,6 +22,14 @@ struct TemplateCommands: Commands {
             .keyboardShortcut("B", modifiers: [.command])
             .disabled(templates?.templateSelection == nil)
             
+            Button {
+                templates?.health.isShowingOverview = true
+            } label: {
+                Text("Template Health…", comment: "Show the health of all templates.")
+            }
+            .keyboardShortcut("H", modifiers: [.command, .shift])
+            .disabled(templates?.hasTemplates != true)
+
             Divider()
             
             Button {

@@ -5,13 +5,20 @@
 import SwiftUI
 
 struct GeneralSettingsTab: View {
-        
+
+    @AppStorage(TemplateHealthModel.automaticChecksKey) private var checksPackagesAutomatically = true
+
     var body: some View {
         VStack {
             Form {
-                Text("No settings available.")
+                Toggle("Check template packages when Bootstrapp opens", isOn: $checksPackagesAutomatically)
+                Text("Looks for newer package versions and known security advisories (GitHub Advisory Database). The results are shown in Template Health.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(width: 420)
         .padding(20)
     }
 }

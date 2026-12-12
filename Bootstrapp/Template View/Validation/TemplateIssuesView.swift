@@ -25,7 +25,7 @@ struct TemplateIssuesView: View {
                 DisclosureGroup(isExpanded: $isExpanded) {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(issues) { issue in
-                            IssueRow(issue: issue, template: template)
+                            TemplateIssueRow(issue: issue, template: template)
                         }
                     }
                     .padding(.top, 8)
@@ -69,7 +69,8 @@ struct TemplateIssuesView: View {
     }
 }
 
-private struct IssueRow: View {
+/// One issue, with a link that opens the file it is in.
+struct TemplateIssueRow: View {
 
     let issue: BootstrappTemplateIssue
     let template: BootstrappTemplate

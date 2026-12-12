@@ -62,7 +62,9 @@ struct PackageUpdatesSheet: View {
                         .padding(.vertical, 4)
                 }
                 ForEach(updates) { update in
-                    PackageUpdateRow(update: update, isSelected: binding(for: update))
+                    PackageUpdateRow(update: update,
+                                     advisories: templatesModel.health.advisories(for: update.package),
+                                     isSelected: binding(for: update))
                 }
             }
             .listStyle(.bordered(alternatesRowBackgrounds: true))
@@ -119,9 +121,17 @@ struct PackageUpdatesSheet: View {
     // MARK: - Actions
 
     private func checkForUpdates() async {
+        let health = templatesModel.health
+        // Look up advisories for any of the template's package versions not yet checked.
+        health.checkPackages(onlyUnchecked: true)
         let results = await PackageVersionChecker().checkForUpdates(template.specification.packages)
-        // Breaking (major) updates are opt-in.
-        selection = Set(results.filter { $0.status == .minorOrPatch }.map(\.id))
+        await health.waitForChecks()
+        // Breaking (major) updates are opt-in, unless the current version has
+        // known security advisories.
+        selection = Set(results.filter { update in
+            update.status == .minorOrPatch
+                || (update.isUpdateAvailable && !health.advisories(for: update.package).isEmpty)
+        }.map(\.id))
         updates = results
     }
 
@@ -155,6 +165,9 @@ private struct PackageUpdateRow: View {
 
     let update: PackageUpdate
 
+    /// Known security advisories for the current version.
+    let advisories: [PackageAdvisory]
+
     @Binding var isSelected: Bool
 
     var body: some View {
@@ -164,8 +177,17 @@ private struct PackageUpdateRow: View {
                 .disabled(!update.isUpdateAvailable)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(update.package.name)
-                    .fontWeight(.medium)
+                HStack(spacing: 6) {
+                    Text(update.package.name)
+                        .fontWeight(.medium)
+                    if let worst = advisories.map(\.severity).max() {
+                        Label("\(advisories.count) \(advisories.count == 1 ? "advisory" : "advisories")",
+                              systemImage: "exclamationmark.shield.fill")
+                            .font(.caption.bold())
+                            .foregroundStyle(worst.color)
+                            .help(advisories.helpText)
+                    }
+                }
                 if case .unknown(let reason) = update.status {
                     Text(reason)
                         .font(.caption)

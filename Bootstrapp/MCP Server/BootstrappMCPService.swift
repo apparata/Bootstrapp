@@ -31,6 +31,7 @@ final class BootstrappMCPService {
         case "get_template": return json(try getTemplate(args))
         case "generate_project": return json(try await generateProject(args))
         case "check_package_updates": return json(try await checkPackageUpdates(args))
+        case "check_template_health": return json(try await checkTemplateHealth(args))
         case "update_package_versions": return json(try await updatePackageVersions(args))
         case "show_template": return json(try showTemplate(args))
         case "validate_template": return json(try await validateTemplate(args))
@@ -257,8 +258,99 @@ final class BootstrappMCPService {
 
     private func checkPackageUpdates(_ args: Arguments) async throws -> [[String: Any]] {
         let template = try resolveTemplate(args)
+        let health = templatesModel.health
+        health.checkPackages(onlyUnchecked: true)
         let updates = await PackageVersionChecker().checkForUpdates(template.specification.packages)
-        return updates.map(describe)
+        await health.waitForChecks()
+        return updates.map { update in
+            var result = describe(update)
+            let advisories = health.advisories(for: update.package)
+            if !advisories.isEmpty {
+                result["advisories"] = advisories.map(describe)
+            }
+            return result
+        }
+    }
+
+    private func checkTemplateHealth(_ args: Arguments) async throws -> [String: Any] {
+        guard !allTemplates.isEmpty else {
+            throw MCPToolError("No templates are loaded. Ask the user to drag their templates folder onto Bootstrapp's window.")
+        }
+        let health = templatesModel.health
+        if args.bool("check_packages", default: true) {
+            health.checkPackages()
+        }
+        await health.waitForChecks()
+        let includeHealthy = args.bool("include_healthy")
+        let reports = health.reports.filter { includeHealthy || $0.status != .healthy }
+
+        var result: [String: Any] = [
+            "templates_checked": health.templates.count,
+            "templates": reports.map { report -> [String: Any] in
+                var entry: [String: Any] = [
+                    "template": report.template.id,
+                    "status": statusName(report.status),
+                    "errors": report.errorCount,
+                    "warnings": report.warningCount
+                ]
+                let advisories = report.vulnerablePackages.flatMap { package in
+                    package.advisories.map { advisory -> [String: Any] in
+                        var item = describe(advisory)
+                        item["package"] = package.package.name
+                        item["version"] = package.package.version
+                        return item
+                    }
+                }
+                if !advisories.isEmpty {
+                    entry["advisories"] = advisories
+                }
+                let updates = report.updatablePackages.compactMap { package -> [String: Any]? in
+                    guard let update = package.update else { return nil }
+                    return [
+                        "name": package.package.name,
+                        "current": package.package.version,
+                        "latest": update.latestVersion ?? "",
+                        "major": update.status == .major
+                    ]
+                }
+                if !updates.isEmpty {
+                    entry["updates"] = updates
+                }
+                return entry
+            }
+        ]
+        if let date = health.lastPackageCheck {
+            result["packages_checked_at"] = ISO8601DateFormatter().string(from: date)
+        } else {
+            result["packages_checked"] = false
+        }
+        if let problem = health.advisoryProblem {
+            result["advisory_problem"] = problem
+        }
+        return result
+    }
+
+    private func statusName(_ status: TemplateHealthModel.Status) -> String {
+        switch status {
+        case .healthy: return "healthy"
+        case .updatesAvailable: return "updates_available"
+        case .warnings: return "warnings"
+        case .vulnerable: return "vulnerable"
+        case .errors: return "errors"
+        }
+    }
+
+    private func describe(_ advisory: PackageAdvisory) -> [String: Any] {
+        var result: [String: Any] = [
+            "id": advisory.identifier,
+            "severity": advisory.severity.rawValue,
+            "summary": advisory.summary
+        ]
+        if let cve = advisory.cve { result["cve"] = cve }
+        if let range = advisory.vulnerableVersionRange { result["affected_versions"] = range }
+        if let fixed = advisory.firstPatchedVersion { result["fixed_in"] = fixed }
+        if let url = advisory.url { result["url"] = url.absoluteString }
+        return result
     }
 
     private func updatePackageVersions(_ args: Arguments) async throws -> [String: Any] {
@@ -467,8 +559,8 @@ private struct Arguments {
         return value
     }
 
-    func bool(_ key: String) -> Bool {
-        values[key]?.boolValue ?? false
+    func bool(_ key: String, default defaultValue: Bool = false) -> Bool {
+        values[key]?.boolValue ?? defaultValue
     }
 
     func array(_ key: String) -> [Value]? {
