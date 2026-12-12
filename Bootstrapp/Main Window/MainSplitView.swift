@@ -59,6 +59,10 @@ struct MainSplitView: View {
                     TemplateView(templateModel: template)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // TemplateModel equality only compares the template id, so a
+                // reloaded template (e.g. after its packages were updated)
+                // would otherwise keep showing the old view.
+                .id(ObjectIdentifier(template.packageStore))
             } else {
                 NoTemplatesView()
             }

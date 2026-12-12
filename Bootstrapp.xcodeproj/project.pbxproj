@@ -465,7 +465,7 @@
 			repositoryURL = "https://github.com/apparata/BootstrappKit.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.4.1;
+				version = 1.5.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

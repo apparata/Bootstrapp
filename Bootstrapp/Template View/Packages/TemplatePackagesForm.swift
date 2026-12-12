@@ -13,6 +13,8 @@ struct TemplatePackagesForm: View {
     var packageStore: PackageStore
     
     @State private var showingAddPackageSheet: Bool = false
+
+    @State private var showingPackageUpdatesSheet: Bool = false
     
     var body: some View {
         @Bindable var packageStore = packageStore
@@ -66,17 +68,32 @@ struct TemplatePackagesForm: View {
                     
                     GridRow {
                         Text("")
-                        
-                        Button {
-                            showingAddPackageSheet = true
-                        } label: {
-                            Label("Add Package", systemImage: "plus")
+
+                        HStack {
+                            Button {
+                                showingAddPackageSheet = true
+                            } label: {
+                                Label("Add Package", systemImage: "plus")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .sheet(isPresented: $showingAddPackageSheet) {
+                                AddPackageSheet(showingSheet: $showingAddPackageSheet, packageStore: packageStore)
+                            }
+
+                            if !template.specification.packages.isEmpty {
+                                Button {
+                                    showingPackageUpdatesSheet = true
+                                } label: {
+                                    Label("Check for Updates…", systemImage: "arrow.triangle.2.circlepath")
+                                }
+                                .help("Check the template's packages for newer versions and update the template")
+                                .sheet(isPresented: $showingPackageUpdatesSheet) {
+                                    PackageUpdatesSheet(template: template)
+                                }
+                            }
                         }
-                        .buttonStyle(.borderedProminent)
                         .padding(.top)
-                        .sheet(isPresented: $showingAddPackageSheet) {
-                            AddPackageSheet(showingSheet: $showingAddPackageSheet, packageStore: packageStore)
-                        }
+                        .gridCellColumns(3)
                     }
                 }
                 

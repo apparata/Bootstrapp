@@ -52,7 +52,10 @@ struct TemplateModel: Identifiable, Hashable, SearchFilterable {
         hasher.combine(id)
     }
     
+    /// Two models are equal only if they are the same loaded instance of the
+    /// template. A reloaded template (e.g. after its packages were updated)
+    /// must compare as different, or Observation and SwiftUI skip the change.
     static func == (lhs: TemplateModel, rhs: TemplateModel) -> Bool {
-        lhs.id == rhs.id
+        lhs.id == rhs.id && lhs.packageStore === rhs.packageStore
     }
 }

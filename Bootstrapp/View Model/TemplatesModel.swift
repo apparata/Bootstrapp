@@ -32,6 +32,8 @@ class TemplatesModel {
         bootstrappTemplates = nil
         templatesByCategory = [:]
 
+        SandboxContainerMigration.migrateUserDefaultsIfNeeded()
+
         if let templates = Templates(bookmarkID: Self.bookmarkID) {
             bootstrappTemplates = templates
             templatesByCategory = Self.organizeTemplatesByCategory(from: templates)
@@ -47,11 +49,31 @@ class TemplatesModel {
                 guard let self, let templates = self.bootstrappTemplates else {
                     return
                 }
-                self.templatesByCategory = Self.organizeTemplatesByCategory(from: templates)
-                self.templateSelection = nil
+                self.applyReloadedTemplates(templates)
                 self.observeTemplateChanges()
             }
         }
+    }
+
+    /// Replaces the templates with freshly loaded ones, keeping the same
+    /// template selected if it still exists.
+    private func applyReloadedTemplates(_ templates: Templates) {
+        let selectedID = templateSelection?.id
+        templatesByCategory = Self.organizeTemplatesByCategory(from: templates)
+        templateSelection = selectedID.flatMap { id in
+            templatesByCategory.values.joined().first { $0.id == id }
+        }
+    }
+
+    /// Reloads the templates from disk, e.g. after the app changed a template.
+    func reloadTemplates() throws {
+        guard let templates = bootstrappTemplates else {
+            return
+        }
+        try templates.reload()
+        // The change is also picked up by observeTemplateChanges(), but apply
+        // it right away so callers see the reloaded templates immediately.
+        applyReloadedTemplates(templates)
     }
 
     func setTemplateRootFolder(at url: URL) {

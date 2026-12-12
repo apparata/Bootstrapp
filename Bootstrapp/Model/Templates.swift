@@ -20,10 +20,12 @@ public class Templates {
 
     private var changeSubscription: AnyCancellable?
 
-    private var bookmark: URL?
+    /// The template root folder.
+    private(set) var rootURL: URL?
 
     public init?(url: URL) {
         do {
+            rootURL = url
             try loadTemplates(at: url)
             monitorChanges(at: url)
         } catch {
@@ -37,14 +39,11 @@ public class Templates {
             guard let url = try URL.restoreFromBookmark(id: bookmarkID) else {
                 return nil
             }
-            bookmark = url
-            url.startAccessingBookmarkedURL()
+            rootURL = url
             do {
                 try loadTemplates(at: url)
             } catch {
                 dump(error)
-                bookmark = nil
-                url.stopAccessingBookmarkedURL()
             }
             monitorChanges(at: url)
         } catch {
@@ -53,10 +52,13 @@ public class Templates {
         }
     }
 
-    deinit {
-        if let url = bookmark {
-            url.stopAccessingBookmarkedURL()
+    /// Reloads all templates. Needed after the app itself changes a template,
+    /// since the file event stream ignores changes made by this process.
+    func reload() throws {
+        guard let rootURL else {
+            return
         }
+        try loadTemplates(at: rootURL)
     }
 
     private func monitorChanges(at url: URL) {
