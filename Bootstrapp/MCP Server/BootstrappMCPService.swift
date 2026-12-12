@@ -106,6 +106,13 @@ final class BootstrappMCPService {
             if let regex = parameter.validationRegex {
                 result["validation"] = regex.pattern
             }
+            if !parameter.suggestions.isEmpty {
+                result["suggestions"] = parameter.suggestions.map { suggestion -> [String: Any] in
+                    var entry: [String: Any] = ["value": suggestion.value]
+                    if let name = suggestion.name { entry["name"] = name }
+                    return entry
+                }
+            }
         case .bool:
             result["default"] = parameter.defaultBoolValue
         case .option:

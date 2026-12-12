@@ -40,6 +40,10 @@ struct TemplateParametersForm: View {
                                 onCommit: { /*print("Commit!")*/ })
                                 .border(SeparatorShapeStyle(), width: 2)
                                 .frame(width: 300)
+                            if !parameter.parameter.suggestions.isEmpty {
+                                SuggestionMenu(suggestions: parameter.parameter.suggestions,
+                                               value: $parameter.value.stringValue)
+                            }
                             if okToAnimate {
                                 CheckmarkView(isChecked: isParameterValid(parameter.parameter,
                                               input: parameter.value.stringValue))
@@ -50,6 +54,10 @@ struct TemplateParametersForm: View {
                                 Image(systemName: "gearshape")
                                     .foregroundStyle(.secondary)
                                     .help("The default value comes from the Defaults tab in Settings.")
+                            }
+                            if let name = parameter.parameter.suggestions.name(for: parameter.value.stringValue) {
+                                Text(name)
+                                    .foregroundStyle(.secondary)
                             }
 
                         } else if parameter.parameter.type == .bool {

@@ -78,6 +78,10 @@ private struct DefaultRow: View {
                 HStack(spacing: 6) {
                     TextField(name, text: value, prompt: Text(usage.defaultSummary(of: id)))
                         .labelsHidden()
+                    let suggestions = usage.suggestions(for: id)
+                    if !suggestions.isEmpty {
+                        SuggestionMenu(suggestions: suggestions, value: value)
+                    }
                     if !isSuggested {
                         Button {
                             sharedDefaults.remove(id)
@@ -106,7 +110,9 @@ private struct DefaultRow: View {
     private func details(for value: String) -> String {
         let count = usage.templates(using: id).count
         let templates = count == 1 ? "1 template" : "\(count) templates"
-        return "\(id) · used by \(templates)"
+        let details = "\(id) · used by \(templates)"
+        guard let name = usage.suggestions(for: id).name(for: value) else { return details }
+        return "\(name) · \(details)"
     }
 }
 
@@ -134,6 +140,11 @@ struct StringParameterUsage {
 
     func name(of id: String) -> String? {
         parametersByID[id]?.first?.parameter.name
+    }
+
+    /// The known values the templates suggest for the parameter.
+    func suggestions(for id: String) -> [ParameterSuggestion] {
+        .merging((parametersByID[id] ?? []).map(\.parameter.suggestions))
     }
 
     func templates(using id: String) -> [String] {
