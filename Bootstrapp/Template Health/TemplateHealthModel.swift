@@ -8,7 +8,8 @@ import BootstrappKit
 
 /// Keeps track of the health of every loaded template: the mistakes
 /// ``BootstrappTemplateValidator`` finds, newer package versions, and known
-/// security advisories for the package versions the templates use.
+/// security advisories for the package versions the templates use, and the
+/// results of generate-and-build checks (``TemplateBuildCheckModel``).
 ///
 /// Validation runs whenever the templates are (re)loaded. Packages are checked
 /// when the templates are first loaded (if automatic checks are on) and when the
@@ -67,6 +68,11 @@ final class TemplateHealthModel {
         /// `nil` until the template has been validated.
         let issues: [BootstrappTemplateIssue]?
         let packages: [PackageHealth]
+        /// The last generate-and-build check, if the template has been checked.
+        let build: TemplateBuildCheckModel.Result?
+
+        /// A build check that failed and is still current.
+        var buildFailed: Bool { build.map { !$0.isOutdated && $0.check.failed } ?? false }
 
         var errorCount: Int { issues?.filter { $0.severity == .error }.count ?? 0 }
         var warningCount: Int { (issues?.count ?? 0) - errorCount }
@@ -75,7 +81,7 @@ final class TemplateHealthModel {
         var advisoryCount: Int { packages.reduce(0) { $0 + $1.advisories.count } }
 
         var status: Status {
-            if errorCount > 0 { return .errors }
+            if errorCount > 0 || buildFailed { return .errors }
             if !vulnerablePackages.isEmpty { return .vulnerable }
             if warningCount > 0 { return .warnings }
             if !updatablePackages.isEmpty { return .updatesAvailable }
@@ -85,6 +91,7 @@ final class TemplateHealthModel {
         /// One line describing everything that needs attention, or `nil` if nothing does.
         var summary: String? {
             var parts: [String] = []
+            if buildFailed { parts.append("build failed") }
             if errorCount > 0 { parts.append(Self.count(errorCount, "error")) }
             if warningCount > 0 { parts.append(Self.count(warningCount, "warning")) }
             if advisoryCount > 0 { parts.append(Self.count(advisoryCount, "security advisory", "security advisories")) }
@@ -115,6 +122,9 @@ final class TemplateHealthModel {
     }
 
     // MARK: State
+
+    /// Generate-and-build checks, run when the user asks.
+    let builds = TemplateBuildCheckModel()
 
     /// Whether the main window shows the overview sheet.
     var isShowingOverview = false
@@ -151,6 +161,7 @@ final class TemplateHealthModel {
         let ids = Set(templates.map(\.id))
         issuesByTemplateID = issuesByTemplateID.filter { ids.contains($0.key) }
         validateAll()
+        builds.templatesDidLoad(templates)
 
         if lastPackageCheck != nil {
             // Check package versions that are new since the last check, e.g.
@@ -164,6 +175,7 @@ final class TemplateHealthModel {
     func templatesDidUnload() {
         validationTask?.cancel()
         packageTask?.cancel()
+        builds.cancel()
         templates = []
         issuesByTemplateID = [:]
         isValidating = false
@@ -180,7 +192,8 @@ final class TemplateHealthModel {
     func report(for template: BootstrappTemplate) -> Report {
         Report(template: template,
                issues: issuesByTemplateID[template.id],
-               packages: template.specification.packages.map(health))
+               packages: template.specification.packages.map(health),
+               build: builds.result(for: template))
     }
 
     func status(ofTemplateWithID id: String) -> Status? {

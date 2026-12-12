@@ -6,7 +6,8 @@ import SwiftUI
 import BootstrappKit
 
 /// An overview of every template's health: validation issues, security
-/// advisories for its packages, and package updates.
+/// advisories for its packages, package updates, and whether a generated
+/// project builds.
 struct TemplateHealthView: View {
 
     @Environment(TemplatesModel.self) private var templatesModel
@@ -83,6 +84,24 @@ struct TemplateHealthView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 4) {
+                HStack(spacing: 8) {
+                    buildButton
+                    packagesButton
+                }
+                Text(lastCheckDescription)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let progress = buildProgressDescription {
+                    Text(progress)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+        }
+    }
+
+    private var packagesButton: some View {
                 Button {
                     health.checkPackages()
                 } label: {
@@ -97,11 +116,37 @@ struct TemplateHealthView: View {
                 }
                 .disabled(health.isCheckingPackages)
                 .help("Look for newer package versions and known security advisories. Advisory results are reused for 12 hours.")
-                Text(lastCheckDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder private var buildButton: some View {
+        if health.builds.isChecking {
+            Button {
+                health.builds.cancel()
+            } label: {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("Cancel Build Check")
+                }
             }
+            .help("Stop checking builds. Templates already checked keep their results.")
+        } else {
+            Button {
+                health.builds.check(health.templates)
+            } label: {
+                Label("Check Builds", systemImage: "hammer")
+            }
+            .disabled(health.templates.isEmpty)
+            .help("Generate a project from each Swift Package and Xcode Project template, with sample values for empty text parameters, and build it for every platform it supports. Takes several minutes.")
         }
+    }
+
+    private var buildProgressDescription: String? {
+        let builds = health.builds
+        guard builds.isChecking else { return nil }
+        let position = "\(min(builds.progress.done + 1, builds.progress.total)) of \(builds.progress.total)"
+        guard let id = builds.currentTemplateID else { return "Checking builds (\(position))…" }
+        let stage = builds.currentStage?.label ?? "Starting"
+        return "\(position): \(id), \(stage.lowercased())…"
     }
 
     private var lastCheckDescription: String {
@@ -195,6 +240,9 @@ private struct TemplateHealthSection: View {
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {
+                    if let build = report.build, !build.check.isSkipped {
+                        BuildCheckRow(result: build)
+                    }
                     ForEach(report.vulnerablePackages) { package in
                         ForEach(package.advisories) { advisory in
                             AdvisoryRow(package: package.package, advisory: advisory)
@@ -221,6 +269,69 @@ private struct TemplateHealthSection: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+private struct BuildCheckRow: View {
+
+    let result: TemplateBuildCheckModel.Result
+
+    private var check: TemplateBuildCheck { result.check }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Image(systemName: "hammer.fill")
+                    .foregroundStyle(result.isOutdated ? Color.secondary : (check.succeeded ? .green : .red))
+                    .font(.system(size: 11))
+                Text(check.succeeded ? "Builds" : "Build check failed")
+                    .font(.system(size: 12))
+                ForEach(check.builds, id: \.platform) { build in
+                    Label(build.platform, systemImage: build.succeeded ? "checkmark" : "xmark")
+                        .font(.system(size: 11))
+                        .foregroundStyle(build.succeeded ? Color.secondary : .red)
+                }
+                Text(dateDescription)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            .help(parametersHelp)
+            if let failure = check.failure {
+                errorText(failure)
+            }
+            ForEach(check.builds.filter { !$0.succeeded }, id: \.platform) { build in
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(build.errors.prefix(5), id: \.self) { error in
+                        errorText(check.builds.count > 1 ? "\(build.platform): \(error)" : error)
+                    }
+                    Button("Show \(build.platform) Build Log") {
+                        NSWorkspace.shared.open(URL(fileURLWithPath: build.logPath))
+                    }
+                    .buttonStyle(.link)
+                    .font(.system(size: 11))
+                }
+            }
+        }
+    }
+
+    private func errorText(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 11, design: .monospaced))
+            .foregroundStyle(.secondary)
+            .textSelection(.enabled)
+            .lineLimit(3)
+            .padding(.leading, 19)
+    }
+
+    private var dateDescription: String {
+        let date = "checked " + check.date.formatted(.relative(presentation: .named))
+        return result.isOutdated ? date + ", template changed since" : date
+    }
+
+    private var parametersHelp: String {
+        let values = check.parameterValues.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }
+        return "Generated with:\n" + values.joined(separator: "\n")
+            + String(format: "\nTook %.0f seconds.", check.duration)
     }
 }
 
