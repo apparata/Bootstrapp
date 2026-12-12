@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apparata/BootstrappKit.git",
       "state" : {
-        "revision" : "3845cd80d6237ca3a2bdbc241fe471b2a6dc3929",
-        "version" : "1.4.0"
+        "revision" : "d02c19909674069c0bde6aaad9ffc290d29cb0bb",
+        "version" : "1.4.1"
       }
     },
     {
