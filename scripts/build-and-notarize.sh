@@ -70,7 +70,7 @@ if [ "$NEW_VERSION" != "$CURRENT_VERSION" ]; then
     echo "  Updating version to $NEW_VERSION..."
     PBXPROJ="$PROJECT_DIR/Bootstrapp.xcodeproj/project.pbxproj"
     sed -i '' "s/MARKETING_VERSION = $CURRENT_VERSION;/MARKETING_VERSION = $NEW_VERSION;/g" "$PBXPROJ"
-    sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEW_VERSION;/g" "$PBXPROJ"
+    sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9.]*;/CURRENT_PROJECT_VERSION = $NEW_VERSION;/g" "$PBXPROJ"
     cd "$PROJECT_DIR"
     git add "$PBXPROJ"
     git commit -m "Bump version to $NEW_VERSION"
