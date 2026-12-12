@@ -3,6 +3,15 @@
     <channel>
         <title>Bootstrapp</title>
         <item>
+            <title>1.8.0</title>
+            <pubDate>Sat, 12 Dec 2026 14:21:19 +0100</pubDate>
+            <sparkle:version>1.8.0</sparkle:version>
+            <sparkle:shortVersionString>1.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/apparata/Bootstrapp/releases/download/1.8.0/Bootstrapp-1.8.0.dmg" length="5675557" type="application/octet-stream" sparkle:edSignature="ieGHKXWY5T9NwTfOco0i9gY6hB8GLtYmsLVpdwebWQl7Id5wZFyT8sgylhxmQ0oCCKqH4calerrvXzkiMrgICA=="/>
+        </item>
+        <item>
             <title>1.7.2</title>
             <pubDate>Sat, 12 Dec 2026 13:30:01 +0100</pubDate>
             <sparkle:version>1.7.2</sparkle:version>
@@ -19,15 +28,6 @@
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://github.com/apparata/Bootstrapp/releases/download/1.7.1/Bootstrapp-1.7.1.dmg" length="3558989" type="application/octet-stream" sparkle:edSignature="OBYNcFl6aQ2A/4hWQAD0TeLK//6czBgQrEtxSC6ahmfVJ7Te27KFGh+lxQU7am3a5NMzZIQz3MriwTZOnsxpCQ=="/>
-        </item>
-        <item>
-            <title>1.6.5</title>
-            <pubDate>Sat, 26 Sep 2026 14:09:04 +0200</pubDate>
-            <sparkle:version>1.6.5</sparkle:version>
-            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/apparata/Bootstrapp/releases/download/1.7.0/Bootstrapp-1.7.0.dmg" length="3559020" type="application/octet-stream" sparkle:edSignature="Z1PiAjkI9eOAkXdEFumEuc0Okx9M+hM6Q58t9KqkU/VQW+gM/jDLEuAwb41xvOAvGB+2EGePOWXt9nXi6j3QCQ=="/>
         </item>
     </channel>
 </rss>
